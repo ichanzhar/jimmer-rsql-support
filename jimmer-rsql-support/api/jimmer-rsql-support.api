@@ -1,17 +1,12 @@
 public final class com/github/ichanzhar/rsql/jimmer/ApiKt {
 	public static final fun createRsqlQuery (Lorg/babyfish/jimmer/sql/kt/KSqlClient;Lkotlin/reflect/KClass;Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/ParserContext;)Lorg/babyfish/jimmer/sql/kt/ast/query/KConfigurableRootQuery;
 	public static synthetic fun createRsqlQuery$default (Lorg/babyfish/jimmer/sql/kt/KSqlClient;Lkotlin/reflect/KClass;Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/ParserContext;ILjava/lang/Object;)Lorg/babyfish/jimmer/sql/kt/ast/query/KConfigurableRootQuery;
-	public static final fun toPredicate (Lcz/jirutka/rsql/parser/ast/Node;Lorg/babyfish/jimmer/sql/kt/ast/table/KProps;)Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
+	public static final fun toPredicate (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode;Lorg/babyfish/jimmer/sql/kt/ast/table/KProps;)Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
 }
 
-public final class com/github/ichanzhar/rsql/jimmer/JimmerRsqlVisitor : cz/jirutka/rsql/parser/ast/RSQLVisitor {
+public final class com/github/ichanzhar/rsql/jimmer/JimmerRsqlVisitor {
 	public fun <init> ()V
-	public synthetic fun visit (Lcz/jirutka/rsql/parser/ast/AndNode;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visit (Lcz/jirutka/rsql/parser/ast/AndNode;Lorg/babyfish/jimmer/sql/kt/ast/table/KProps;)Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
-	public synthetic fun visit (Lcz/jirutka/rsql/parser/ast/ComparisonNode;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visit (Lcz/jirutka/rsql/parser/ast/ComparisonNode;Lorg/babyfish/jimmer/sql/kt/ast/table/KProps;)Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
-	public synthetic fun visit (Lcz/jirutka/rsql/parser/ast/OrNode;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun visit (Lcz/jirutka/rsql/parser/ast/OrNode;Lorg/babyfish/jimmer/sql/kt/ast/table/KProps;)Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
+	public final fun visit (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode;Lorg/babyfish/jimmer/sql/kt/ast/table/KProps;)Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
 }
 
 public final class com/github/ichanzhar/rsql/jimmer/ParserContext : java/lang/Enum {
@@ -39,13 +34,13 @@ public final class com/github/ichanzhar/rsql/jimmer/RsqlOperation : java/lang/En
 	public static final field NOT_IN Lcom/github/ichanzhar/rsql/jimmer/RsqlOperation;
 	public final fun getContext ()Lcom/github/ichanzhar/rsql/jimmer/ParserContext;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public final fun getOperator ()Lcz/jirutka/rsql/parser/ast/ComparisonOperator;
+	public final fun getOperator ()Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;
 	public static fun valueOf (Ljava/lang/String;)Lcom/github/ichanzhar/rsql/jimmer/RsqlOperation;
 	public static fun values ()[Lcom/github/ichanzhar/rsql/jimmer/RsqlOperation;
 }
 
 public final class com/github/ichanzhar/rsql/jimmer/RsqlOperation$Companion {
-	public final fun from (Lcz/jirutka/rsql/parser/ast/ComparisonOperator;)Lcom/github/ichanzhar/rsql/jimmer/RsqlOperation;
+	public final fun from (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;)Lcom/github/ichanzhar/rsql/jimmer/RsqlOperation;
 }
 
 public final class com/github/ichanzhar/rsql/jimmer/exception/InvalidDateFormatException : com/github/ichanzhar/rsql/jimmer/exception/JimmerRsqlSupportException {
@@ -58,6 +53,11 @@ public final class com/github/ichanzhar/rsql/jimmer/exception/InvalidEnumValueEx
 
 public class com/github/ichanzhar/rsql/jimmer/exception/JimmerRsqlSupportException : java/lang/RuntimeException {
 	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/exception/RsqlParseException : com/github/ichanzhar/rsql/jimmer/exception/JimmerRsqlSupportException {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun getPosition ()I
 }
 
 public final class com/github/ichanzhar/rsql/jimmer/exception/UnknownPropertyException : com/github/ichanzhar/rsql/jimmer/exception/JimmerRsqlSupportException {
@@ -91,6 +91,63 @@ public abstract interface class com/github/ichanzhar/rsql/jimmer/operations/Proc
 	public abstract fun process ()Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
 }
 
+public abstract interface class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And : com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And;
+	public static synthetic fun copy$default (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And;Ljava/util/List;ILjava/lang/Object;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison : com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+	public fun <init> (Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;Ljava/util/List;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison;
+	public static synthetic fun copy$default (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison;Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;Ljava/util/List;ILjava/lang/Object;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getOperator ()Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;
+	public final fun getSelector ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or : com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or;
+	public static synthetic fun copy$default (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or;Ljava/util/List;ILjava/lang/Object;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlOperator {
+	public fun <init> (Ljava/lang/String;[Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;[Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMultiValue ()Z
+	public final fun getSymbol ()Ljava/lang/String;
+	public final fun getSymbols ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlParser {
+	public fun <init> (Ljava/util/Set;I)V
+	public synthetic fun <init> (Ljava/util/Set;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun parse (Ljava/lang/String;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode;
+}
+
 public final class com/github/ichanzhar/rsql/jimmer/utils/ArgumentConvertor {
 	public static final field INSTANCE Lcom/github/ichanzhar/rsql/jimmer/utils/ArgumentConvertor;
 	public final fun castArgument (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
@@ -106,12 +163,12 @@ public final class com/github/ichanzhar/rsql/jimmer/utils/RsqlOperationsRegistry
 	public final fun getOperationProcessors ()Ljava/util/Map;
 	public final fun getOperations ()Ljava/util/Set;
 	public final fun initDefaultPostgresOperation ()V
-	public final fun registerOperation (Lcz/jirutka/rsql/parser/ast/ComparisonOperator;Lkotlin/jvm/functions/Function1;)V
+	public final fun registerOperation (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/github/ichanzhar/rsql/jimmer/utils/RsqlParserFactory {
 	public static final field INSTANCE Lcom/github/ichanzhar/rsql/jimmer/utils/RsqlParserFactory;
-	public final fun instance (Lcom/github/ichanzhar/rsql/jimmer/ParserContext;)Lcz/jirutka/rsql/parser/RSQLParser;
-	public static synthetic fun instance$default (Lcom/github/ichanzhar/rsql/jimmer/utils/RsqlParserFactory;Lcom/github/ichanzhar/rsql/jimmer/ParserContext;ILjava/lang/Object;)Lcz/jirutka/rsql/parser/RSQLParser;
+	public final fun instance (Lcom/github/ichanzhar/rsql/jimmer/ParserContext;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlParser;
+	public static synthetic fun instance$default (Lcom/github/ichanzhar/rsql/jimmer/utils/RsqlParserFactory;Lcom/github/ichanzhar/rsql/jimmer/ParserContext;ILjava/lang/Object;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlParser;
 }
 

@@ -3,8 +3,8 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
     id("org.springframework.boot") version "4.1.0"
-    kotlin("jvm") version "2.3.20"
-    kotlin("plugin.spring") version "2.3.20"
+    kotlin("jvm") version "2.4.21"
+    kotlin("plugin.spring") version "2.4.21"
     id("com.google.devtools.ksp") version "2.3.10"
 }
 
@@ -28,7 +28,7 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
-    implementation("com.github.ichanzhar:jimmer-rsql-support:0.1.0")
+    implementation("com.github.ichanzhar:jimmer-rsql-support:0.2.0")
 
     runtimeOnly("org.postgresql:postgresql")
 

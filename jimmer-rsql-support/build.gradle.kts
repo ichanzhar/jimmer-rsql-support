@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "2.3.20"
+    kotlin("jvm") version "2.4.21"
     id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.18.0"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     `maven-publish`
@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.github.ichanzhar"
-version = "0.1.0"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -21,9 +21,10 @@ kotlin {
 }
 
 dependencies {
-    api("cz.jirutka.rsql:rsql-parser:2.1.0")
     compileOnly("org.babyfish.jimmer:jimmer-sql-kotlin:0.9.96")
     implementation("org.slf4j:slf4j-api:2.0.17")
+    testImplementation(kotlin("test"))
+    testImplementation("org.babyfish.jimmer:jimmer-sql-kotlin:0.9.96")
 }
 
 java {
@@ -36,6 +37,10 @@ tasks.withType<KotlinCompile> {
         jvmTarget.set(JvmTarget.JVM_21)
         freeCompilerArgs.set(listOf("-Xjsr305=strict"))
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 val sourcesJar by tasks.registering(Jar::class) {

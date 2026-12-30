@@ -3,13 +3,10 @@ package com.github.ichanzhar.rsql.jimmer
 import com.github.ichanzhar.rsql.jimmer.exception.JimmerRsqlSupportException
 import com.github.ichanzhar.rsql.jimmer.exception.UnsupportedSelectorException
 import com.github.ichanzhar.rsql.jimmer.operations.Params
+import com.github.ichanzhar.rsql.jimmer.parser.RsqlNode
 import com.github.ichanzhar.rsql.jimmer.utils.ArgumentConvertor
 import com.github.ichanzhar.rsql.jimmer.utils.JavaTypeUtil
 import com.github.ichanzhar.rsql.jimmer.utils.RsqlOperationsRegistry
-import cz.jirutka.rsql.parser.ast.AndNode
-import cz.jirutka.rsql.parser.ast.ComparisonNode
-import cz.jirutka.rsql.parser.ast.OrNode
-import cz.jirutka.rsql.parser.ast.RSQLVisitor
 import org.babyfish.jimmer.meta.ImmutableProp
 import org.babyfish.jimmer.sql.kt.ast.expression.KNonNullExpression
 import org.babyfish.jimmer.sql.kt.ast.expression.KPropExpression
@@ -22,26 +19,21 @@ import org.babyfish.jimmer.sql.kt.ast.table.KProps
  * Collection associations resolve to implicit EXISTS subqueries, recursively for
  * nested paths.
  */
-public class JimmerRsqlVisitor<E : Any> : RSQLVisitor<KNonNullExpression<Boolean>?, KProps<E>> {
-    override fun visit(
-        node: AndNode,
+public class JimmerRsqlVisitor<E : Any> {
+    public fun visit(
+        node: RsqlNode,
         table: KProps<E>,
-    ): KNonNullExpression<Boolean>? = and(*node.children.mapNotNull { it.accept(this, table) }.toTypedArray())
-
-    override fun visit(
-        node: OrNode,
-        table: KProps<E>,
-    ): KNonNullExpression<Boolean>? = or(*node.children.mapNotNull { it.accept(this, table) }.toTypedArray())
-
-    override fun visit(
-        node: ComparisonNode,
-        table: KProps<E>,
-    ): KNonNullExpression<Boolean>? = predicate(table, node.selector, node, node.selector)
+    ): KNonNullExpression<Boolean>? =
+        when (node) {
+            is RsqlNode.And -> and(*node.children.mapNotNull { visit(it, table) }.toTypedArray())
+            is RsqlNode.Or -> or(*node.children.mapNotNull { visit(it, table) }.toTypedArray())
+            is RsqlNode.Comparison -> predicate(table, node.selector, node, node.selector)
+        }
 
     private fun predicate(
         table: KProps<*>,
         selector: String,
-        node: ComparisonNode,
+        node: RsqlNode.Comparison,
         context: String,
     ): KNonNullExpression<Boolean>? =
         when (val resolved = SelectorResolver.resolve(table, selector, context)) {
@@ -72,7 +64,7 @@ public class JimmerRsqlVisitor<E : Any> : RSQLVisitor<KNonNullExpression<Boolean
         prop: ImmutableProp,
         castTarget: Class<out Any>,
         table: KProps<*>,
-        node: ComparisonNode,
+        node: RsqlNode.Comparison,
         context: String,
     ): KNonNullExpression<Boolean>? {
         val target = JavaTypeUtil.getPropertyJavaType(castTarget)
