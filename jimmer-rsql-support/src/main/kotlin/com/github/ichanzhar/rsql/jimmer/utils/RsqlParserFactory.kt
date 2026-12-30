@@ -1,13 +1,13 @@
 package com.github.ichanzhar.rsql.jimmer.utils
 
 import com.github.ichanzhar.rsql.jimmer.ParserContext
-import cz.jirutka.rsql.parser.RSQLParser
+import com.github.ichanzhar.rsql.jimmer.parser.RsqlParser
 
 public object RsqlParserFactory {
-    public fun instance(context: ParserContext? = null): RSQLParser {
+    public fun instance(context: ParserContext? = null): RsqlParser {
         if (context == ParserContext.POSTGRESQL) {
             RsqlOperationsRegistry.initDefaultPostgresOperation()
         }
-        return RSQLParser(RsqlOperationsRegistry.operations.toSet())
+        return RsqlOperationsRegistry.parser
     }
 }

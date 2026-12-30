@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.github.ichanzhar"
-version = "0.1.0"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -21,7 +21,6 @@ kotlin {
 }
 
 dependencies {
-    api("cz.jirutka.rsql:rsql-parser:2.1.0")
     compileOnly("org.babyfish.jimmer:jimmer-sql-kotlin:0.9.96")
     implementation("org.slf4j:slf4j-api:2.0.17")
 }

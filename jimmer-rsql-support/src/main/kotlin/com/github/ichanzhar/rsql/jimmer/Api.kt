@@ -1,7 +1,7 @@
 package com.github.ichanzhar.rsql.jimmer
 
+import com.github.ichanzhar.rsql.jimmer.parser.RsqlNode
 import com.github.ichanzhar.rsql.jimmer.utils.RsqlParserFactory
-import cz.jirutka.rsql.parser.ast.Node
 import org.babyfish.jimmer.sql.kt.KSqlClient
 import org.babyfish.jimmer.sql.kt.ast.expression.KNonNullExpression
 import org.babyfish.jimmer.sql.kt.ast.query.KConfigurableRootQuery
@@ -17,14 +17,14 @@ import kotlin.reflect.KClass
  *
  * @throws JimmerRsqlSupportException for invalid operators or unresolvable selectors.
  */
-public fun <E : Any> Node.toPredicate(table: KProps<E>): KNonNullExpression<Boolean>? =
-    accept(JimmerRsqlVisitor(), table)
+public fun <E : Any> RsqlNode.toPredicate(table: KProps<E>): KNonNullExpression<Boolean>? =
+    JimmerRsqlVisitor<E>().visit(this, table)
 
 /**
  * Parses an RSQL string and returns a query with a where clause; sugar for parse + toPredicate + where + select.
  *
  * @throws JimmerRsqlSupportException for invalid operators or unresolvable selectors.
- * @throws RSQLParserException for parse errors.
+ * @throws RsqlParseException for parse errors.
  */
 public fun <E : Any> KSqlClient.createRsqlQuery(
     entityType: KClass<E>,
