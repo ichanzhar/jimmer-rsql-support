@@ -75,6 +75,10 @@ public object RsqlOperationsRegistry {
         state.updateAndGet { State(it.processors - operator + (operator to processor)) }
     }
 
+    internal fun restore(processors: Map<RsqlOperator, ProcessorParamsBuilder>) {
+        state.set(State(processors))
+    }
+
     public fun initDefaultPostgresOperation() {
         state.updateAndGet { previous ->
             postgresDefaults

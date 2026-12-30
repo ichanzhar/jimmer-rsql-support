@@ -23,6 +23,8 @@ kotlin {
 dependencies {
     compileOnly("org.babyfish.jimmer:jimmer-sql-kotlin:0.9.96")
     implementation("org.slf4j:slf4j-api:2.0.17")
+    testImplementation(kotlin("test"))
+    testImplementation("org.babyfish.jimmer:jimmer-sql-kotlin:0.9.96")
 }
 
 java {
@@ -35,6 +37,10 @@ tasks.withType<KotlinCompile> {
         jvmTarget.set(JvmTarget.JVM_21)
         freeCompilerArgs.set(listOf("-Xjsr305=strict"))
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 val sourcesJar by tasks.registering(Jar::class) {
