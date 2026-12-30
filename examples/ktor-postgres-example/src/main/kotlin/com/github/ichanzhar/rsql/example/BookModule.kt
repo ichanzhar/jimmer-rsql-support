@@ -4,7 +4,6 @@ import com.github.ichanzhar.rsql.example.model.Book
 import com.github.ichanzhar.rsql.jimmer.ParserContext
 import com.github.ichanzhar.rsql.jimmer.createRsqlQuery
 import com.github.ichanzhar.rsql.jimmer.exception.JimmerRsqlSupportException
-import cz.jirutka.rsql.parser.RSQLParserException
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.jackson.jackson
 import io.ktor.server.application.Application
@@ -29,9 +28,6 @@ fun Application.bookModule(sqlClient: KSqlClient) {
     install(ContentNegotiation) { jackson() }
     install(StatusPages) {
         exception<JimmerRsqlSupportException> { call, cause ->
-            call.respond(HttpStatusCode.BadRequest, mapOf("error" to (cause.message ?: "invalid RSQL query")))
-        }
-        exception<RSQLParserException> { call, cause ->
             call.respond(HttpStatusCode.BadRequest, mapOf("error" to (cause.message ?: "invalid RSQL query")))
         }
     }
