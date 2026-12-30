@@ -1,7 +1,7 @@
 # jimmer-rsql-support
 
 RSQL support for [Jimmer ORM](https://github.com/babyfish-ct/jimmer). Translates RSQL
-query strings (parsed by [rsql-parser](https://github.com/jirutka/rsql-parser)) into
+query strings (parsed by a built-in, dependency-free RSQL parser) into
 Jimmer `KNonNullExpression<Boolean>` predicates, with association-path support and
 collection filtering via implicit EXISTS subqueries - no joins, no `DISTINCT`, no row
 fanout. Ported from
@@ -15,7 +15,7 @@ GET /books?query=author.name==*Tolkien*;reviews.rating>=4;publicationYear=in=(19
 
 ```kotlin
 dependencies {
-    implementation("com.github.ichanzhar:jimmer-rsql-support:0.1.0")
+    implementation("com.github.ichanzhar:jimmer-rsql-support:0.2.0")
 }
 ```
 
@@ -23,7 +23,7 @@ dependencies {
 <dependency>
     <groupId>com.github.ichanzhar</groupId>
     <artifactId>jimmer-rsql-support</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -32,7 +32,7 @@ own Jimmer (directly or via a starter). Tested against Jimmer 0.9.96.
 
 ## Quick start
 
-The primitive is `Node.toPredicate(table)` - usable inside any Jimmer query block:
+The primitive is `RsqlNode.toPredicate(table)` - usable inside any Jimmer query block:
 
 ```kotlin
 val node = RsqlParserFactory.instance(ParserContext.POSTGRESQL).parse(query)
@@ -51,6 +51,22 @@ val books = sqlClient.createRsqlQuery(Book::class, query, ParserContext.POSTGRES
 ```
 
 Omit the `ParserContext.POSTGRESQL` argument if you do not need the JSON operators.
+
+## Parser
+
+`RsqlParser` is a single-pass recursive descent parser with no runtime dependencies;
+it is immutable and thread-safe. `RsqlParserFactory.instance()` returns a parser
+cached by the registry and rebuilt only when the registered operator set changes.
+
+- `;` or ` and ` is AND, `,` or ` or ` is OR; AND binds tighter than OR, parentheses
+  override: `(a==1,b==2);c==3`.
+- Arguments are unquoted, or single/double quoted with `\` escapes:
+  `title=='Hitchhiker\'s Guide'`. Multi-value operators take `(a,b,c)`.
+- Blanks around tokens are ignored.
+- Parentheses nested deeper than 64 levels are rejected, so hostile input cannot
+  overflow the stack.
+- The result is a sealed `RsqlNode` tree (`And`, `Or`, `Comparison`), so a `when`
+  over it is exhaustive.
 
 ## Operator reference
 
@@ -110,13 +126,19 @@ operators before building the parser. Registration is process-wide and one-way: 
 registered, parsers built afterwards (including without the context argument) also
 accept the JSON operators.
 
-Custom operators register the same way as in rsql-hibernate-jpa:
+Custom operators register with an `RsqlOperator`: a primary symbol (`=letters=`, `!=`,
+`<`, `<=`, `>` or `>=`), optional alternative spellings, and `multiValue` for
+operators that accept a list:
 
 ```kotlin
-RsqlOperationsRegistry.registerOperation(ComparisonOperator("=myop=")) { params ->
+RsqlOperationsRegistry.registerOperation(RsqlOperator("=myop=", "=mo=", multiValue = true)) { params ->
     Processor { /* build a KNonNullExpression<Boolean> from params */ }
 }
 ```
+
+Operators are equal by primary symbol, so registering an equal operator replaces the
+previous one together with its alternatives. Registering an operator whose symbol is
+already used by a different operator throws `IllegalArgumentException`.
 
 `Params` carries the resolved property expression, the `ImmutableProp`, the converted
 arguments, and the table (`KProps<*>`) for subquery-building operators. Registered
@@ -127,11 +149,14 @@ overrides of the built-in JSON operators are never clobbered by later
 
 All library exceptions extend `JimmerRsqlSupportException` (`RuntimeException`):
 `UnknownPropertyException`, `UnsupportedSelectorException`,
-`InvalidDateFormatException`, `InvalidEnumValueException`, and guard violations
-(malformed JSON arguments, non-boolean `=isEmpty=`, wildcards on non-string
-properties). Map it - together with rsql-parser's `RSQLParserException` - to HTTP 400
-with one handler; both examples show the pattern (Spring `@RestControllerAdvice`,
-Ktor `StatusPages`).
+`InvalidDateFormatException`, `InvalidEnumValueException`, `RsqlParseException` for
+invalid RSQL syntax, and guard violations (malformed JSON arguments, non-boolean
+`=isEmpty=`, wildcards on non-string properties). Map it to HTTP 400 with one
+handler; both examples show the pattern (Spring `@RestControllerAdvice`, Ktor
+`StatusPages`).
+
+`RsqlParseException.position` is the zero-based index where parsing stopped, and the
+message ends with it: `Expected ')' at position 5`.
 
 Argument coercion converts to the property's type (numbers, booleans, UUID, dates,
 enums); on conversion failure the raw string is passed through, except legacy
@@ -142,7 +167,22 @@ the raw string).
 
 | jimmer-rsql-support | Jimmer (tested) | Kotlin | JDK |
 |---|---|---|---|
+| 0.2.0 | 0.9.96 | 2.3+ | 21 |
 | 0.1.0 | 0.9.96 | 2.x | 21 |
+
+## Migrating from 0.1.0
+
+0.2.0 drops the rsql-parser dependency. Replace its types:
+
+| rsql-parser (0.1.0) | jimmer-rsql-support (0.2.0) |
+|---|---|
+| `cz.jirutka.rsql.parser.RSQLParser` | `com.github.ichanzhar.rsql.jimmer.parser.RsqlParser` |
+| `cz.jirutka.rsql.parser.RSQLParserException` | `com.github.ichanzhar.rsql.jimmer.exception.RsqlParseException` (a `JimmerRsqlSupportException`) |
+| `cz.jirutka.rsql.parser.ast.Node` | `com.github.ichanzhar.rsql.jimmer.parser.RsqlNode` |
+| `AndNode` / `OrNode` / `ComparisonNode` | `RsqlNode.And` / `RsqlNode.Or` / `RsqlNode.Comparison` |
+| `ComparisonOperator` | `com.github.ichanzhar.rsql.jimmer.parser.RsqlOperator` |
+| `RSQLOperators.EQUAL` etc. | `RsqlOperation.EQUAL.operator` etc. |
+| `RSQLVisitor` / `node.accept(visitor, table)` | `when` over `RsqlNode` / `JimmerRsqlVisitor<E>().visit(node, table)` |
 
 ## Examples
 
