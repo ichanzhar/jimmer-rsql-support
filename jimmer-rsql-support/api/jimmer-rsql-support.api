@@ -60,6 +60,11 @@ public class com/github/ichanzhar/rsql/jimmer/exception/JimmerRsqlSupportExcepti
 	public fun <init> (Ljava/lang/String;)V
 }
 
+public final class com/github/ichanzhar/rsql/jimmer/exception/RsqlParseException : com/github/ichanzhar/rsql/jimmer/exception/JimmerRsqlSupportException {
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun getPosition ()I
+}
+
 public final class com/github/ichanzhar/rsql/jimmer/exception/UnknownPropertyException : com/github/ichanzhar/rsql/jimmer/exception/JimmerRsqlSupportException {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 }
@@ -89,6 +94,63 @@ public final class com/github/ichanzhar/rsql/jimmer/operations/Params {
 
 public abstract interface class com/github/ichanzhar/rsql/jimmer/operations/Processor {
 	public abstract fun process ()Lorg/babyfish/jimmer/sql/kt/ast/expression/KNonNullExpression;
+}
+
+public abstract interface class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And : com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And;
+	public static synthetic fun copy$default (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And;Ljava/util/List;ILjava/lang/Object;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$And;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison : com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+	public fun <init> (Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;Ljava/util/List;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison;
+	public static synthetic fun copy$default (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison;Ljava/lang/String;Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;Ljava/util/List;ILjava/lang/Object;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Comparison;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getOperator ()Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlOperator;
+	public final fun getSelector ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or : com/github/ichanzhar/rsql/jimmer/parser/RsqlNode {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or;
+	public static synthetic fun copy$default (Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or;Ljava/util/List;ILjava/lang/Object;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode$Or;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChildren ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlOperator {
+	public fun <init> (Ljava/lang/String;[Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;[Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMultiValue ()Z
+	public final fun getSymbol ()Ljava/lang/String;
+	public final fun getSymbols ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/github/ichanzhar/rsql/jimmer/parser/RsqlParser {
+	public fun <init> (Ljava/util/Set;I)V
+	public synthetic fun <init> (Ljava/util/Set;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun parse (Ljava/lang/String;)Lcom/github/ichanzhar/rsql/jimmer/parser/RsqlNode;
 }
 
 public final class com/github/ichanzhar/rsql/jimmer/utils/ArgumentConvertor {
